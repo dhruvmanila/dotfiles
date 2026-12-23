@@ -19,16 +19,22 @@ local function highlight_code_blocks()
   local start_row, _, end_row, _ = root:range()
   for id, node in query:iter_captures(root, 0, start_row, end_row) do
     if not node:has_error() then
-      local name = query.captures[id]
-      if name == 'indented' then
-        start_row, _, _, _ = node:range()
-        _, _, end_row, _ = node:child(node:child_count() - 1):range()
-        end_row = end_row + 1
-      else
-        start_row, _, end_row, _ = node:range()
+      local first, _, last, end_col = node:range()
+      if end_col > 0 then
+        last = last + 1
       end
-      vim.api.nvim_buf_set_extmark(0, ns, start_row, 0, {
-        end_row = end_row,
+      if query.captures[id] == 'indented' then
+        -- A single-line block may have no children. Exclude trailing blank lines.
+        while last > first + 1 do
+          local line = vim.api.nvim_buf_get_lines(0, last - 1, last, false)[1]
+          if line and line:find '%S' then
+            break
+          end
+          last = last - 1
+        end
+      end
+      vim.api.nvim_buf_set_extmark(0, ns, first, 0, {
+        end_row = last,
         hl_eol = true,
         hl_group = 'ColorColumn',
       })

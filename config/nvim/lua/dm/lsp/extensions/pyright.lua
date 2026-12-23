@@ -15,26 +15,35 @@ local DEBUG_INFO_KINDS = {
 -- See: https://github.com/microsoft/pyright/blob/556608dffddd8026f109aa1739b3c4dcaf2757f6/packages/pyright-internal/src/commands/dumpFileDebugInfoCommand.ts
 ---@param kind string
 local function dump_file_debug_info(kind)
-  -- The server sends this information via the `window/logMessage` method at `Info` level.
-  -- Set the LSP log level temporarily to `INFO` level to log the information.
-  local current_lsp_log_level = vim.lsp.log.get_level()
-  vim.lsp.log.set_level(vim.log.levels.INFO)
+  local client = utils.get_client 'pyright'
+  local params = {
+    command = 'pyright.dumpFileDebugInfo',
+    arguments = { vim.uri.from_buf(0), kind },
+  }
 
-  utils.get_client('pyright'):exec_cmd(
-    {
-      title = 'Pyright: Dump debug info',
-      command = 'pyright.dumpFileDebugInfo',
-      arguments = { vim.uri.from_buf(0), kind },
-    },
-    nil,
-    function()
+  -- Pyright sends the dump via window/logMessage at INFO level.
+  local previous = vim.lsp.log.get_level()
+  vim.lsp.log.set_level(math.min(previous, vim.log.levels.INFO))
+
+  -- Pyright does not advertise this command, so Client:exec_cmd skips it.
+  local sent = client:request('workspace/executeCommand', params, function(err)
+    vim.lsp.log.set_level(previous)
+    if err then
+      dm.notify('Pyright', err.message, vim.log.levels.ERROR)
+      return
+    end
+
+    -- Let the scheduled log writes finish before opening the file.
+    vim.schedule(function()
       ---@diagnostic disable-next-line: param-type-mismatch
       vim.cmd.tabedit(vim.fs.joinpath(vim.fn.stdpath 'log', 'lsp.pyright.log'))
       vim.keymap.set('n', 'q', '<Cmd>quit<CR>', { buf = 0 })
-      -- Reset the log level to what it was earlier.
-      vim.lsp.log.set_level(current_lsp_log_level)
-    end
-  )
+    end)
+  end, 0)
+  if not sent then
+    vim.lsp.log.set_level(previous)
+    dm.notify('Pyright', 'Could not request debug information', vim.log.levels.ERROR)
+  end
 end
 
 -- Setup the buffer local commands for the `pyright` extension features.

@@ -98,6 +98,6 @@ keymap.set('n', ';d', function()
   if vim.diagnostic.config().virtual_lines then
     vim.diagnostic.config { virtual_lines = false }
   else
-    vim.diagnostic.config { virtual_lines = require('dm.diagnostic').virtual_lines_opts }
+    vim.diagnostic.config { virtual_lines = { current_line = true, source = true } }
   end
 end, { desc = 'Toggle virtual line diagnostics' })
