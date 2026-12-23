@@ -40,7 +40,7 @@ end
 -- window it creates for hover.
 if vim.w[vim.lsp.protocol.Methods.textDocument_hover] == nil then
   vim.api.nvim_create_autocmd({ 'TextChanged', 'TextChangedI' }, {
-    buffer = 0,
+    buf = 0,
     callback = highlight_code_blocks,
   })
 

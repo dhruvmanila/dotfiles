@@ -8,6 +8,6 @@ vim.keymap.set('n', 'go', function()
     apply = true,
   }
 end, {
-  buffer = true,
+  buf = 0,
   desc = 'go: code action: organize imports',
 })

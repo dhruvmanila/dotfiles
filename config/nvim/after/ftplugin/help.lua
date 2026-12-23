@@ -68,13 +68,13 @@ do
       command = 'pclose',
     })
   end, {
-    buffer = true,
+    buf = 0,
     nowait = true,
     desc = 'Open help for an identifier under the cursor',
   })
 end
 
-local opts = { buffer = true, nowait = true }
+local opts = { buf = 0, nowait = true }
 
 vim.keymap.set('n', 'q', '<Cmd>quit<CR>', opts)
 vim.keymap.set('n', '<CR>', '<C-]>', opts)

@@ -100,7 +100,7 @@ function M.temp_buffer(name, content)
   vim.api.nvim_buf_set_name(0, name)
   vim.keymap.set('n', 'q', function()
     vim.api.nvim_buf_delete(0, { force = true })
-  end, { buffer = true, nowait = true })
+  end, { buf = 0, nowait = true })
   vim.opt_local.modifiable = false
   vim.opt_local.modified = false
 end

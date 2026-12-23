@@ -35,10 +35,14 @@ vim.diagnostic.config {
     end,
   },
   jump = {
-    float = {
-      focusable = false,
-      scope = 'cursor',
-    },
+    on_jump = function(_, bufnr)
+      vim.diagnostic.open_float {
+        bufnr = bufnr,
+        scope = 'cursor',
+        focus = false,
+        focusable = false,
+      }
+    end,
   },
 }
 

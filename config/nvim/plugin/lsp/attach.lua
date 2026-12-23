@@ -64,7 +64,7 @@ end
 -- are more than one locations.
 ---@param client vim.lsp.Client
 local function create_on_list(client)
-  ---@param opts vim.lsp.LocationOpts.OnList
+  ---@param opts vim.fn.setqflist.what
   return function(opts)
     -- The `user_data` field contains the original location data from the server.
     lsp.util.show_document(opts.items[1].user_data, client.offset_encoding, {
@@ -89,7 +89,7 @@ local function setup_mappings(client, bufnr)
     vim.keymap.set('n', 'gd', function()
       lsp.buf.definition { on_list = create_on_list(client) }
     end, {
-      buffer = bufnr,
+      buf = bufnr,
       desc = 'lsp: [g]oto [d]efinition',
     })
   end
@@ -98,7 +98,7 @@ local function setup_mappings(client, bufnr)
     vim.keymap.set('n', 'gD', function()
       lsp.buf.declaration { on_list = create_on_list(client) }
     end, {
-      buffer = bufnr,
+      buf = bufnr,
       desc = 'lsp: [g]oto [D]eclaration',
     })
   end
@@ -107,7 +107,7 @@ local function setup_mappings(client, bufnr)
     vim.keymap.set('n', 'gy', function()
       lsp.buf.type_definition { on_list = create_on_list(client) }
     end, {
-      buffer = bufnr,
+      buf = bufnr,
       desc = 'lsp: [g]oto t[y]pe definition',
     })
   end
@@ -116,7 +116,7 @@ local function setup_mappings(client, bufnr)
     vim.keymap.set('n', 'gi', function()
       lsp.buf.implementation { on_list = create_on_list(client) }
     end, {
-      buffer = bufnr,
+      buf = bufnr,
       desc = 'lsp: [g]oto [i]mplementation',
     })
   end
@@ -125,7 +125,7 @@ local function setup_mappings(client, bufnr)
     vim.keymap.set('n', 'gr', function()
       lsp.buf.references({ includeDeclaration = false }, { on_list = create_on_list(client) })
     end, {
-      buffer = bufnr,
+      buf = bufnr,
       desc = 'lsp: [g]oto [r]eferences',
     })
   end
@@ -158,21 +158,21 @@ local function setup_mappings(client, bufnr)
         lsp.buf.rename()
       end
     end, {
-      buffer = bufnr,
+      buf = bufnr,
       desc = 'lsp: [r]e[n]ame all symbol references',
     })
   end
 
   if client:supports_method(M.textDocument_codeAction) then
     vim.keymap.set({ 'n', 'x' }, '<leader>ca', lsp.buf.code_action, {
-      buffer = bufnr,
+      buf = bufnr,
       desc = 'lsp: select [c]ode [a]ction',
     })
   end
 
   if client:supports_method(M.textDocument_codeLens) then
     vim.keymap.set('n', '<leader>cl', lsp.codelens.run, {
-      buffer = bufnr,
+      buf = bufnr,
       desc = 'lsp: run [c]ode [l]ens',
     })
   end
@@ -193,7 +193,7 @@ local function setup_mappings(client, bufnr)
     vim.keymap.set('n', '<leader>rf', function()
       rename_file(client)
     end, {
-      buffer = bufnr,
+      buf = bufnr,
       desc = 'lsp: [r]ename [f]ile',
     })
   end
@@ -205,16 +205,16 @@ end
 local function setup_autocmds(client, bufnr)
   if client:supports_method(M.textDocument_documentHighlight) then
     local group = vim.api.nvim_create_augroup('dm__lsp_document_highlight', { clear = false })
-    vim.api.nvim_clear_autocmds { buffer = bufnr, group = group }
+    vim.api.nvim_clear_autocmds { buf = bufnr, group = group }
     vim.api.nvim_create_autocmd('CursorHold', {
       group = group,
-      buffer = bufnr,
+      buf = bufnr,
       callback = lsp.buf.document_highlight,
       desc = 'lsp: document highlight',
     })
     vim.api.nvim_create_autocmd('CursorMoved', {
       group = group,
-      buffer = bufnr,
+      buf = bufnr,
       callback = lsp.buf.clear_references,
       desc = 'lsp: clear references',
     })
@@ -222,10 +222,10 @@ local function setup_autocmds(client, bufnr)
 
   if client:supports_method(M.textDocument_codeLens) then
     local group = vim.api.nvim_create_augroup('dm__lsp_code_lens_refresh', { clear = false })
-    vim.api.nvim_clear_autocmds { buffer = bufnr, group = group }
+    vim.api.nvim_clear_autocmds { buf = bufnr, group = group }
     vim.api.nvim_create_autocmd({ 'BufEnter', 'CursorHold', 'InsertLeave' }, {
       group = group,
-      buffer = bufnr,
+      buf = bufnr,
       callback = function()
         lsp.codelens.enable(true, { bufnr = bufnr })
       end,

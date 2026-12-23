@@ -118,7 +118,7 @@ do
       if vim.api.nvim_tabpage_is_valid(current) then
         vim.api.nvim_set_current_tabpage(current)
       end
-    end, { buffer = 0, nowait = true })
+    end, { buf = 0, nowait = true })
   end, {
     nargs = '?',
     desc = 'Opens the LSP client log file, or Nvim LSP log file if no client name is provided',

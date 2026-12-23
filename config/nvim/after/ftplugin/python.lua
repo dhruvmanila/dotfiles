@@ -146,12 +146,12 @@ end, {
 -- }}}
 
 -- Similar to how `gf` works with a different keymap of `gK` for vertical split.
-vim.keymap.set('n', 'gk', '<Cmd>PyDoc<CR>', { buffer = true })
-vim.keymap.set('n', 'gK', '<Cmd>vertical PyDoc<CR>', { buffer = true })
-vim.keymap.set('n', '<C-w>gk', '<Cmd>tab PyDoc<CR>', { buffer = true })
+vim.keymap.set('n', 'gk', '<Cmd>PyDoc<CR>', { buf = 0 })
+vim.keymap.set('n', 'gK', '<Cmd>vertical PyDoc<CR>', { buf = 0 })
+vim.keymap.set('n', '<C-w>gk', '<Cmd>tab PyDoc<CR>', { buf = 0 })
 
 -- Debug the current function/method.
 vim.keymap.set('n', '<leader>dm', ":lua require('dap-python').test_method()<CR>", {
-  buffer = true,
+  buf = 0,
   silent = true,
 })

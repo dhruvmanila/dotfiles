@@ -95,7 +95,7 @@ local function execute_command(cmd, opts)
   })
 
   vim.api.nvim_create_autocmd('BufEnter', {
-    buffer = cache.run_single_bufnr,
+    buf = cache.run_single_bufnr,
     once = true,
     callback = function(event)
       vim.api.nvim_win_set_cursor(terminal_winnr, { vim.api.nvim_buf_line_count(event.buf), 0 })
@@ -439,11 +439,11 @@ local function matching_brace()
     if #positions > 1 then
       logger.warn('%s: multiple positions: %s (using the first position)', ctx.method, positions)
     end
-    local offset =
-      vim.lsp.util._get_line_byte_from_position(ctx.bufnr, position, client.offset_encoding)
     local winid = vim.fn.bufwinid(ctx.bufnr)
-    -- LSP's line is 0-indexed while Neovim's line is 1-indexed.
-    vim.api.nvim_win_set_cursor(winid, { position.line + 1, offset })
+    if winid ~= -1 then
+      local pos = vim.pos.lsp(ctx.bufnr, position, client.offset_encoding)
+      vim.api.nvim_win_set_cursor(winid, pos:to_cursor())
+    end
   end)
 end
 
@@ -550,7 +550,7 @@ function M.on_attach(_, bufnr)
     if m.global then
       vim.keymap.set(m[1], m[2], m[3], { desc = 'rust-analyzer: ' .. m.desc })
     else
-      vim.keymap.set(m[1], m[2], m[3], { buffer = bufnr, desc = 'rust-analyzer: ' .. m.desc })
+      vim.keymap.set(m[1], m[2], m[3], { buf = bufnr, desc = 'rust-analyzer: ' .. m.desc })
     end
   end
 

@@ -1,4 +1,4 @@
-local opts = { buffer = true, nowait = true }
+local opts = { buf = 0, nowait = true }
 
 vim.keymap.set('n', '<CR>', '<C-]>', opts)
 vim.keymap.set('n', '<BS>', '<C-T>', opts)

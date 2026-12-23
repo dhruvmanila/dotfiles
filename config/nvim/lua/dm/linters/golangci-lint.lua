@@ -34,6 +34,7 @@ return {
     }, {
       path = vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr)),
       upward = true,
+      follow = true,
       type = 'file',
       stop = dm.OS_HOMEDIR,
     })[1]

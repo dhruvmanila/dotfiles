@@ -35,6 +35,7 @@ return {
     local modfile = vim.fs.find({ 'go.mod' }, {
       path = root_dir,
       upward = true,
+      follow = true,
       type = 'file',
       stop = dm.OS_HOMEDIR,
     })[1]

@@ -2,10 +2,10 @@
 -- https://vim.fandom.com/wiki/Automatically_fitting_a_quickfix_window_height
 local function adjust_height(minheight, maxheight)
   local height = math.max(math.min(vim.api.nvim_buf_line_count(0), maxheight), minheight)
-  vim.api.nvim_win_set_height(0, height)
+  vim.api.nvim_win_resize(0, -1, height)
 end
 
-local opts = { buffer = true, nowait = true }
+local opts = { buf = 0, nowait = true }
 
 vim.keymap.set('n', 'q', '<Cmd>quit<CR>', opts)
 vim.keymap.set('n', 'o', '<CR>', opts)

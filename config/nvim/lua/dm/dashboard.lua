@@ -154,7 +154,7 @@ end
 --   - q: quit the dashboard buffer
 --   - `key`: open the entry for the registered entry
 local function setup_mappings()
-  local opts = { buffer = true, nowait = true }
+  local opts = { buf = 0, nowait = true }
   vim.keymap.set('n', 'q', close, opts)
   for _, entry in ipairs(entries) do
     local command = entry.command

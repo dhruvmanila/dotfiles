@@ -38,8 +38,8 @@ if not vertical_fugitive and has_vertical_space() then
   vertical_fugitive = true
 end
 
-local opts = { buffer = true, nowait = true }
-local ropts = { buffer = true, nowait = true, remap = true }
+local opts = { buf = 0, nowait = true }
+local ropts = { buf = 0, nowait = true, remap = true }
 
 -- Setup the keybindings to open the window in the correct split.
 if vertical_fugitive or vim.o.columns <= 140 then

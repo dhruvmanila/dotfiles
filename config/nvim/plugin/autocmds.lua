@@ -60,7 +60,7 @@ end
 nvim_create_autocmd('TextYankPost', {
   group = nvim_create_augroup('dm__highlighted_yank', { clear = true }),
   callback = function()
-    vim.highlight.on_yank { higroup = 'Substitute', timeout = 200 }
+    vim.hl.hl_op { higroup = 'Substitute', timeout = 200 }
   end,
   desc = 'Highlight a selection on yank',
 })
@@ -279,7 +279,7 @@ do
   -- Toggle between the two states of auto relative number.
   ---@param notify? boolean (default: true)
   local function toggle_auto_relative_number(notify)
-    notify = vim.F.if_nil(notify, true)
+    notify = vim.nonnil(notify, true)
     auto_relative_number = not auto_relative_number
     local group = nvim_create_augroup('dm__auto_relative_number', {
       clear = true,

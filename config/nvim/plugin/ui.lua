@@ -43,7 +43,7 @@ vim.ui.input = function(opts, on_confirm)
 
   -- Define the required set of mappings:
   --   - `<ESC>`: exit the rename prompt
-  local map_opts = { buffer = bufnr, nowait = true }
+  local map_opts = { buf = bufnr, nowait = true }
   vim.keymap.set('n', '<Esc>', callback, map_opts)
   vim.keymap.set('i', '<Esc>', callback, map_opts)
 

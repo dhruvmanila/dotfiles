@@ -106,7 +106,7 @@ require('lazy').setup('dm.plugins', {
         'tarPlugin',
         'tohtml',
         'tutor',
-        'zipPlugin',
+        'zip',
       },
     },
   },

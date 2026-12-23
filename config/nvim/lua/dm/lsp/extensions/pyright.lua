@@ -24,13 +24,13 @@ local function dump_file_debug_info(kind)
     {
       title = 'Pyright: Dump debug info',
       command = 'pyright.dumpFileDebugInfo',
-      arguments = { vim.uri_from_bufnr(0), kind },
+      arguments = { vim.uri.from_buf(0), kind },
     },
     nil,
     function()
       ---@diagnostic disable-next-line: param-type-mismatch
       vim.cmd.tabedit(vim.fs.joinpath(vim.fn.stdpath 'log', 'lsp.pyright.log'))
-      vim.keymap.set('n', 'q', '<Cmd>quit<CR>', { buffer = true })
+      vim.keymap.set('n', 'q', '<Cmd>quit<CR>', { buf = 0 })
       -- Reset the log level to what it was earlier.
       vim.lsp.log.set_level(current_lsp_log_level)
     end

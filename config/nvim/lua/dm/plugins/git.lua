@@ -49,7 +49,7 @@ local function gitsigns_on_attach(bufnr)
   }
 
   for _, m in ipairs(mappings) do
-    vim.keymap.set(m[1], m[2], m[3], { buffer = bufnr, desc = m.desc })
+    vim.keymap.set(m[1], m[2], m[3], { buf = bufnr, desc = m.desc })
   end
 end
 
