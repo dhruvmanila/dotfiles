@@ -127,22 +127,11 @@ end
 -- NOTE: The following is only executed when Neovim is not used as Kitty's scrollback buffer.
 
 do
-  -- Overrides for language server capabilities. These are applied to all servers.
-  ---@type lsp.ClientCapabilities
-  local capability_overrides = {
-    workspace = {
-      -- TODO: Remove this when https://github.com/neovim/neovim/issues/23291 is fixed
-      didChangeWatchedFiles = {
-        dynamicRegistration = false,
-      },
-    },
-  }
-
   -- Set the default configuration for all clients.
   local ok, blink = pcall(require, 'blink.cmp')
   if ok then
     vim.lsp.config('*', {
-      capabilities = blink.get_lsp_capabilities(capability_overrides),
+      capabilities = blink.get_lsp_capabilities(),
     })
   end
 end
