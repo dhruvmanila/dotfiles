@@ -98,9 +98,10 @@ local DIAGNOSTIC_OPTS = {
 -- Return the diagnostics information if > 0.
 ---@return string
 local function lsp_diagnostics()
+  local counts = vim.diagnostic.count(0)
   local result = {}
   for _, opt in ipairs(DIAGNOSTIC_OPTS) do
-    local count = vim.tbl_count(vim.diagnostic.get(0, { severity = opt.severity }))
+    local count = counts[opt.severity] or 0
     if count > 0 then
       table.insert(result, opt.hl .. opt.icon .. ' ' .. count)
     end
