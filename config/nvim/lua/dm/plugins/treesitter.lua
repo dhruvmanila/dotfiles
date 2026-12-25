@@ -43,6 +43,7 @@ return {
         pattern = {
           'beancount',
           'c',
+          'diff',
           'go',
           'gomod',
           'gowork',

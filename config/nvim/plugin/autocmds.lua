@@ -55,14 +55,14 @@ do
   })
 end
 
--- Highlighted yank {{{1
+-- Highlight yanked and pasted text {{{1
 
-nvim_create_autocmd('TextYankPost', {
-  group = nvim_create_augroup('dm__highlighted_yank', { clear = true }),
+nvim_create_autocmd({ 'TextYankPost', 'TextPutPost' }, {
+  group = nvim_create_augroup('dm__highlight_yank_and_put', { clear = true }),
   callback = function()
     vim.hl.hl_op { higroup = 'Substitute', timeout = 200 }
   end,
-  desc = 'Highlight a selection on yank',
+  desc = 'Highlight yanked and pasted text',
 })
 
 -- Restore cursor to last position {{{1
