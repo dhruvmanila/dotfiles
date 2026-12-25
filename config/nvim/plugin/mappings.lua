@@ -358,21 +358,12 @@ keymap.set('n', '<Right>', '<Cmd>vertical resize +2<CR>')
 
 -- Objects {{{1
 
--- `il` = in line (operate on the text between first and last non-whitespace on
--- the line). Useful to copy a line and paste it characterwise (in the middle of
--- another line)
-keymap.set('x', 'il', '_og_')
-keymap.set('o', 'il', '<Cmd>normal vil<CR>')
-
--- We don't need to create `al` (around line) to operate on the whole line
--- including newline, because `_` can be used instead. But still, it brings
--- consistency/symmetry.
+-- Pair the built-in `il` with `al` for the whole current line, including the newline.
 keymap.set('x', 'al', 'V')
 keymap.set('o', 'al', '_')
 
--- Entire buffer
-keymap.set('x', 'ie', 'gg0oG$')
-keymap.set('o', 'ie', ':<C-U>exe "norm! m`" <Bar> keepjumps norm! ggVG<CR>``')
+-- This nonrecursive mapping uses Neovim's built-in `al` for the entire buffer.
+keymap.set({ 'x', 'o' }, 'ie', 'al')
 
 -- Terminal {{{1
 
