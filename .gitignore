@@ -6,6 +6,9 @@ config/karabiner/automatic_backups/
 config/kitty/kitty.conf.bak
 config/bpytop/error.log
 config/nvim/scratch/
+config/openlogi/config.toml
+config/openlogi/config.toml.backup.*
+config/openlogi/config.toml.lock
 config/vim/undo/*
 config/vim/swaps/*
 config/vim/plugged

@@ -12,6 +12,7 @@ REQUIRED_DIRECTORIES=(
   ~/.codex
   ~/.config/gh
   ~/.config/mise
+  ~/.config/openlogi
   ~/.gnupg
   ~/.ipython/profile_default
   ~/.jupyter/lab
@@ -91,6 +92,7 @@ link "kitty" ".config/kitty"
 link "mise/config.toml" ".config/mise/config.toml"
 link "npmrc" ".npmrc"
 link "nvim" ".config/nvim"
+link "openlogi/config.toml" ".config/openlogi/config.toml"
 link "pip" ".config/pip"
 link "ssh/config" ".ssh/config"
 link "starship.toml" ".config/starship.toml"

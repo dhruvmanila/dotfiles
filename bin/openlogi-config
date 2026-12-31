@@ -1,0 +1,106 @@
+#!/usr/bin/env -S uv run --script --quiet
+# vim:filetype=python:
+
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+# ///
+
+import argparse
+import os
+import re
+import subprocess
+import tomllib
+from pathlib import Path
+
+CONFIG_DIR = Path(__file__).resolve().parents[1] / "config" / "openlogi"
+CONFIG_PATH = CONFIG_DIR / "config.toml"
+TEMPLATE_PATH = CONFIG_DIR / "config.toml.template"
+MOUSE_PLACEHOLDER = "{{MOUSE_SERIAL}}"
+CAMERA_PLACEHOLDER = "{{CAMERA_SERIAL}}"
+
+
+def extract_serial(*, device: str, pattern: str, text: str) -> str:
+    """Return the matching serial or exit if there isn't exactly one unique match."""
+    serials = set(re.findall(pattern, text, re.MULTILINE))
+    if len(serials) != 1:
+        raise SystemExit(f"Expected one {device} serial number, found {len(serials)}")
+    return serials.pop()
+
+
+def apply() -> None:
+    """Create the local config from the template using connected device serials."""
+    if CONFIG_PATH.exists():
+        raise SystemExit(
+            f"Refusing to overwrite {CONFIG_PATH!s}, run 'sync' to save changes"
+        )
+
+    template = TEMPLATE_PATH.read_text()
+    if MOUSE_PLACEHOLDER not in template or CAMERA_PLACEHOLDER not in template:
+        raise SystemExit("Expected both serial placeholders in the OpenLogi template")
+
+    device_list = subprocess.check_output(["openlogi", "list"], text=True)
+    mouse_serial = extract_serial(
+        device="MX Master 3S",
+        pattern=r"model_ids=\[b034,.*?\bserial=([a-z0-9]+)\b",
+        text=device_list.lower(),
+    )
+    camera_info = subprocess.check_output(
+        ["ioreg", "-r", "-n", "Brio 100", "-l", "-d", "1", "-w", "0"], text=True
+    )
+    camera_serial = extract_serial(
+        device="Brio 100",
+        pattern=r'"usb serial number" = "([a-z0-9]+)"',
+        text=camera_info.lower(),
+    )
+    config = template.replace(MOUSE_PLACEHOLDER, mouse_serial).replace(
+        CAMERA_PLACEHOLDER, camera_serial
+    )
+    tomllib.loads(config)
+    os.umask(0o077)
+    with CONFIG_PATH.open("x") as file:
+        file.write(config)
+    print(f"Created {CONFIG_PATH}")
+
+
+def sync() -> None:
+    """Update the template from the local config, replacing serials with placeholders."""
+    config = CONFIG_PATH.read_text()
+    device_ids = "\n".join(tomllib.loads(config).get("devices", {}))
+    mouse_serial = extract_serial(
+        device="MX Master 3S",
+        pattern=r"^serial:([a-zA-Z0-9]+)$",
+        text=device_ids,
+    )
+    camera_serial = extract_serial(
+        device="Brio 100",
+        pattern=r"^camera:046d:094c:serial:([a-zA-Z0-9]+)$",
+        text=device_ids,
+    )
+    template = config.replace(mouse_serial, MOUSE_PLACEHOLDER).replace(
+        camera_serial, CAMERA_PLACEHOLDER
+    )
+    if re.search(r"serial:(?!\{\{)", template, re.IGNORECASE):
+        raise SystemExit("Found an unexpected device serial. Template left unchanged.")
+    TEMPLATE_PATH.write_text(template)
+    print(f"Updated {TEMPLATE_PATH}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Manage OpenLogi settings")
+    subparsers = parser.add_subparsers(required=True)
+    apply_parser = subparsers.add_parser(
+        "apply", help="Create the local config from the template"
+    )
+    apply_parser.set_defaults(handler=apply)
+
+    sync_parser = subparsers.add_parser(
+        "sync", help="Save local settings to the template"
+    )
+    sync_parser.set_defaults(handler=sync)
+
+    args = parser.parse_args()
+    try:
+        args.handler()
+    except (OSError, subprocess.CalledProcessError, tomllib.TOMLDecodeError) as error:
+        parser.error(str(error))

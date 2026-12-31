@@ -94,6 +94,14 @@ Symlink the custom scripts to the `~/.local/bin` directory:
 ln -vsf ~/dotfiles/bin/* ~/.local/bin
 ```
 
+For OpenLogi, connect the MX Master 3S and Brio 100, then run
+`~/dotfiles/bin/openlogi-config apply` before linking. It fills in the device
+serials locally and refuses to overwrite an existing config.
+
+After changing settings in OpenLogi, run `~/dotfiles/bin/openlogi-config sync`
+and review `config/openlogi/config.toml.template` before committing.
+Sync works with both devices disconnected.
+
 Create the symlinks between the files in the `dotfiles` repository and the home directory:
 
 ```sh
